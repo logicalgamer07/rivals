@@ -1,0 +1,203 @@
+if game.GameId ~= 6035872082 then
+    if game:GetService("Players").LocalPlayer then
+        game:GetService("Players").LocalPlayer:Kick("This script is only for Rivals")
+    end
+    return
+end
+
+local DISCORD_INVITE = "https://discord.gg/TZqeqQvjJ3"
+local SCRIPT_URL = "https://example.com/your-script.lua" -- Replace with your script URL
+
+local CoreGui = game:GetService("CoreGui")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local function copyToClipboard(text)
+    local fn = setclipboard or toclipboard or (Clipboard and Clipboard.set)
+    if fn then
+        pcall(fn, text)
+    end
+end
+
+local function showDiscordPrompt()
+    copyToClipboard(DISCORD_INVITE)
+
+    local continueEvent = Instance.new("BindableEvent")
+    local connections = {}
+    local parent = (gethui and gethui()) or CoreGui
+
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "BarrierLoader"
+    gui.ResetOnSpawn = false
+    gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    gui.Parent = parent
+
+    -- Main Card
+    local card = Instance.new("Frame")
+    card.AnchorPoint = Vector2.new(0.5, 0.5)
+    card.Size = UDim2.new(0, 340, 0, 178)
+    card.Position = UDim2.new(0.5, 0, 0.5, 16)
+    card.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
+    card.BorderSizePixel = 0
+    card.Parent = gui
+
+    local scale = Instance.new("UIScale")
+    scale.Scale = 0.85
+    scale.Parent = card
+
+    local cardCorner = Instance.new("UICorner")
+    cardCorner.CornerRadius = UDim.new(0, 10)
+    cardCorner.Parent = card
+
+    local cardStroke = Instance.new("UIStroke")
+    cardStroke.Color = Color3.fromRGB(40, 40, 48)
+    cardStroke.Thickness = 1
+    cardStroke.Parent = card
+
+    -- Top Drag Bar
+    local topBar = Instance.new("Frame")
+    topBar.Size = UDim2.new(1, 0, 0, 36)
+    topBar.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
+    topBar.BorderSizePixel = 0
+    topBar.Parent = card
+
+    local topCorner = Instance.new("UICorner")
+    topCorner.CornerRadius = UDim.new(0, 10)
+    topCorner.Parent = topBar
+
+    local topMask = Instance.new("Frame")
+    topMask.Size = UDim2.new(1, 0, 0, 10)
+    topMask.Position = UDim2.new(0, 0, 1, -10)
+    topMask.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
+    topMask.BorderSizePixel = 0
+    topMask.Parent = topBar
+
+    local divider = Instance.new("Frame")
+    divider.Size = UDim2.new(1, 0, 0, 1)
+    divider.Position = UDim2.new(0, 0, 1, -1)
+    divider.BackgroundColor3 = Color3.fromRGB(36, 36, 44)
+    divider.BorderSizePixel = 0
+    divider.Parent = topBar
+
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(1, -24, 1, 0)
+    title.Position = UDim2.new(0, 14, 0, 0)
+    title.BackgroundTransparency = 1
+    title.Text = "Barrier — Discord"
+    title.TextColor3 = Color3.fromRGB(235, 235, 240)
+    title.Font = Enum.Font.GothamSemibold
+    title.TextSize = 13
+    title.TextXAlignment = Enum.TextXAlignment.Left
+    title.Parent = topBar
+
+    -- Draggable logic (tracked in connections so it cleans up on exit)
+    local dragging = false
+    local dragStart, startPos
+
+    table.insert(connections, topBar.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = card.Position
+
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end))
+
+    table.insert(connections, UserInputService.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+            local delta = input.Position - dragStart
+            card.Position = UDim2.new(
+                startPos.X.Scale,
+                startPos.X.Offset + delta.X,
+                startPos.Y.Scale,
+                startPos.Y.Offset + delta.Y
+            )
+        end
+    end))
+
+    -- Body Text
+    local body = Instance.new("TextLabel")
+    body.Size = UDim2.new(1, -28, 0, 62)
+    body.Position = UDim2.new(0, 14, 0, 48)
+    body.BackgroundTransparency = 1
+    body.Text = "Our Discord invite has been copied to your clipboard!\nPlease join to support us and keep this script keyless."
+    body.TextColor3 = Color3.fromRGB(175, 175, 190)
+    body.Font = Enum.Font.Gotham
+    body.TextSize = 13
+    body.TextWrapped = true
+    body.TextXAlignment = Enum.TextXAlignment.Left
+    body.TextYAlignment = Enum.TextYAlignment.Top
+    body.Parent = card
+
+    -- Full-Width Continue Button
+    local defaultBg = Color3.fromRGB(88, 101, 242)
+    local hoverBg = Color3.fromRGB(71, 82, 196)
+
+    local continueBtn = Instance.new("TextButton")
+    continueBtn.Size = UDim2.new(1, -28, 0, 34)
+    continueBtn.Position = UDim2.new(0, 14, 1, -48)
+    continueBtn.BackgroundColor3 = defaultBg
+    continueBtn.AutoButtonColor = false
+    continueBtn.Text = "Continue"
+    continueBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    continueBtn.Font = Enum.Font.GothamMedium
+    continueBtn.TextSize = 13
+    continueBtn.Parent = card
+
+    local btnCorner = Instance.new("UICorner")
+    btnCorner.CornerRadius = UDim.new(0, 7)
+    btnCorner.Parent = continueBtn
+
+    table.insert(connections, continueBtn.MouseEnter:Connect(function()
+        TweenService:Create(continueBtn, TweenInfo.new(0.15), { BackgroundColor3 = hoverBg }):Play()
+    end))
+    table.insert(connections, continueBtn.MouseLeave:Connect(function()
+        TweenService:Create(continueBtn, TweenInfo.new(0.15), { BackgroundColor3 = defaultBg }):Play()
+    end))
+
+    -- Pop-in Animation
+    local openInfo = TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+    TweenService:Create(scale, openInfo, { Scale = 1 }):Play()
+    TweenService:Create(card, openInfo, { Position = UDim2.new(0.5, 0, 0.5, 0) }):Play()
+
+    local closing = false
+    table.insert(connections, continueBtn.MouseButton1Click:Connect(function()
+        if closing then return end
+        closing = true
+
+        -- Pop-out Animation
+        local closeInfo = TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+        local closeTween = TweenService:Create(scale, closeInfo, { Scale = 0.85 })
+        TweenService:Create(card, closeInfo, {
+            Position = UDim2.new(card.Position.X.Scale, card.Position.X.Offset, card.Position.Y.Scale, card.Position.Y.Offset + 12)
+        }):Play()
+        closeTween:Play()
+        closeTween.Completed:Wait()
+
+        -- Disconnect all loader listeners and destroy GUI
+        for _, conn in ipairs(connections) do
+            pcall(function() conn:Disconnect() end)
+        end
+        table.clear(connections)
+
+        gui:Destroy()
+        continueEvent:Fire()
+    end))
+
+    continueEvent.Event:Wait()
+    continueEvent:Destroy()
+end
+
+showDiscordPrompt()
+
+-- Launch main Rayfield script in its own thread and stop this loader script
+task.spawn(function()
+    loadstring(game:HttpGet(SCRIPT_URL))()
+end)
+
+return
