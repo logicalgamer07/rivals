@@ -1,12 +1,12 @@
 if game.GameId ~= 6035872082 then
     if game:GetService("Players").LocalPlayer then
-        game:GetService("Players").LocalPlayer:Kick("This script is only for Rivals")
+        game:GetService("Players").LocalPlayer:Kick("This script is only for Rivals.")
     end
     return
 end
 
 local DISCORD_INVITE = "https://discord.gg/TZqeqQvjJ3"
-local SCRIPT_URL = "https://example.com/your-script.lua" -- Replace with your script URL
+local SCRIPT_URL = "https://example.com/your-script.lua"
 
 local CoreGui = game:GetService("CoreGui")
 local TweenService = game:GetService("TweenService")
@@ -32,7 +32,6 @@ local function showDiscordPrompt()
     gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
     gui.Parent = parent
 
-    -- Main Card
     local card = Instance.new("Frame")
     card.AnchorPoint = Vector2.new(0.5, 0.5)
     card.Size = UDim2.new(0, 340, 0, 178)
@@ -54,7 +53,6 @@ local function showDiscordPrompt()
     cardStroke.Thickness = 1
     cardStroke.Parent = card
 
-    -- Top Drag Bar
     local topBar = Instance.new("Frame")
     topBar.Size = UDim2.new(1, 0, 0, 36)
     topBar.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
@@ -90,7 +88,6 @@ local function showDiscordPrompt()
     title.TextXAlignment = Enum.TextXAlignment.Left
     title.Parent = topBar
 
-    -- Draggable logic (tracked in connections so it cleans up on exit)
     local dragging = false
     local dragStart, startPos
 
@@ -120,7 +117,6 @@ local function showDiscordPrompt()
         end
     end))
 
-    -- Body Text
     local body = Instance.new("TextLabel")
     body.Size = UDim2.new(1, -28, 0, 62)
     body.Position = UDim2.new(0, 14, 0, 48)
@@ -134,7 +130,6 @@ local function showDiscordPrompt()
     body.TextYAlignment = Enum.TextYAlignment.Top
     body.Parent = card
 
-    -- Full-Width Continue Button
     local defaultBg = Color3.fromRGB(88, 101, 242)
     local hoverBg = Color3.fromRGB(71, 82, 196)
 
@@ -160,7 +155,6 @@ local function showDiscordPrompt()
         TweenService:Create(continueBtn, TweenInfo.new(0.15), { BackgroundColor3 = defaultBg }):Play()
     end))
 
-    -- Pop-in Animation
     local openInfo = TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
     TweenService:Create(scale, openInfo, { Scale = 1 }):Play()
     TweenService:Create(card, openInfo, { Position = UDim2.new(0.5, 0, 0.5, 0) }):Play()
@@ -170,7 +164,6 @@ local function showDiscordPrompt()
         if closing then return end
         closing = true
 
-        -- Pop-out Animation
         local closeInfo = TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
         local closeTween = TweenService:Create(scale, closeInfo, { Scale = 0.85 })
         TweenService:Create(card, closeInfo, {
@@ -179,7 +172,6 @@ local function showDiscordPrompt()
         closeTween:Play()
         closeTween.Completed:Wait()
 
-        -- Disconnect all loader listeners and destroy GUI
         for _, conn in ipairs(connections) do
             pcall(function() conn:Disconnect() end)
         end
@@ -195,7 +187,6 @@ end
 
 showDiscordPrompt()
 
--- Launch main Rayfield script in its own thread and stop this loader script
 task.spawn(function()
     loadstring(game:HttpGet(SCRIPT_URL))()
 end)
